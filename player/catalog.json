@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-11-25",
+ "generated": "2026-11-28",
  "albums": [
   {
    "key": "ogs",
@@ -170,7 +170,8 @@
    "album": "ogs",
    "src": "/songs/unodinoipumpo.mp3",
    "genres": [
-    "pop"
+    "anthem",
+    "chant"
    ],
    "langs": [
     "Italian"
@@ -215,7 +216,7 @@
     "rock"
    ],
    "langs": [
-    "English"
+    "Italian"
    ],
    "share": "/song.html?track=rockpowerpumpo",
    "draft": true
@@ -283,7 +284,9 @@
    "album": "classics",
    "src": "/songs/pumpofantastique.mp3",
    "genres": [
-    "pop"
+    "pop",
+    "disco",
+    "90s club"
    ],
    "langs": [
     "French"
@@ -340,7 +343,7 @@
    "album": "classics",
    "src": "/songs/punkpumpo.mp3",
    "genres": [
-    "punk"
+    "punk rock"
    ],
    "langs": [
     "English"
@@ -440,7 +443,8 @@
    "album": "newgen",
    "src": "/songs/pumpoquersentir.mp3",
    "genres": [
-    "pop"
+    "brazilian garage phonk",
+    "funk"
    ],
    "langs": [
     "Portuguese"
@@ -496,7 +500,7 @@
    "album": "newgen",
    "src": "/songs/ay-que-te-pego.mp3",
    "genres": [
-    "reggaeton"
+    "merengue"
    ],
    "langs": [
     "Spanish"
@@ -510,7 +514,9 @@
    "album": "newgen",
    "src": "/songs/microfono-ahumado.mp3",
    "genres": [
-    "hip hop"
+    "traditional pop",
+    "jazz",
+    "swing"
    ],
    "langs": [
     "Spanish"
@@ -582,11 +588,10 @@
    "album": "newgen",
    "src": "/songs/pumpoatpacha.mp3",
    "genres": [
-    "house",
-    "club"
+    "minimal techno"
    ],
    "langs": [
-    "English"
+    "Instrumental"
    ],
    "share": "/song.html?track=pumpoatpacha",
    "draft": true
@@ -597,9 +602,11 @@
    "album": "newgen",
    "src": "/songs/clodvonpumpo.mp3",
    "genres": [
-    "electronic"
+    "minimal tech house"
    ],
-   "langs": [],
+   "langs": [
+    "Instrumental"
+   ],
    "share": "/song.html?track=clodvonpumpo",
    "draft": true
   },

@@ -182,12 +182,28 @@ function init() {
   audio.onended = () => { isPlaying = false; document.getElementById('playBtn').textContent = '▶ PLAY'; };
   audio.onerror = () => showToast('Could not load track.');
 
+  // The player script loads after this one, so wait for it, then keep the button in step with the shared player.
+  (function wirePlayer(tries) {
+    if (window.PumpoPlayer) {
+      PumpoPlayer.on('state', function (st) {
+        var mine = !!(st.track && st.track.id === 'pumpo:' + trackParam && st.playing && !st.radio.on);
+        isPlaying = mine; document.getElementById('playBtn').textContent = mine ? '⏸ PAUSE' : '▶ PLAY';
+      });
+    } else if (tries < 200) setTimeout(function () { wirePlayer(tries + 1); }, 50);
+  })(0);
   startWave();
   // Auto-play on user gesture not possible — wait for play button
 }
 
 // ── PLAY / PAUSE ──
 function togglePlay() {
+  // The shared player (bottom bar) plays the song, so it shows in the bar, stops the radio, and keeps going when you navigate.
+  var P = window.PumpoPlayer, eng = P && P.engine;
+  if (eng && trackParam) {
+    var id = 'pumpo:' + trackParam, st = eng.state();
+    if (st.track && st.track.id === id && !st.radio.on) eng.toggle(); else P.playTrack(id);
+    return;
+  }
   if (!audio) return;
   if (isPlaying) {
     audio.pause();
@@ -274,5 +290,6 @@ function showToast(msg) {
 
 init();
 </script>
+<script src="/player/player.js?v=2" data-mode="compact"></script>
 </body>
 </html>

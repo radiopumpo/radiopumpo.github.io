@@ -6,7 +6,7 @@
   if (window.PumpoPlayer) return;
   var me = document.currentScript;
   var s = document.createElement('script');
-  s.src = '/player/player.js?v=1';
+  s.src = '/player/player.js?v=2';
   s.setAttribute('data-mode', (me && me.getAttribute('data-mode')) || 'hidden');
   document.head.appendChild(s);
 })();

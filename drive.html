@@ -996,49 +996,20 @@ lastTs=performance.now();requestAnimationFrame(loop);
 
 })();
 
-// ════════════════════════════════════════════════════════════════════════════════
-//  RADIO — full UTC manifest sync
-// ════════════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════
+//  RADIO — now the shared Radio Pumpo player (same radio as every other page, carries over when you arrive tuned in)
+// ═══════════════════════════════════════
 (function RADIO(){
-  window.radioIsOn=false;window.radioTrack='Tune in to Pumpo';window.radioToggle=toggle;
-  var MF='/radio-manifest.json',manifest=null,audio=null,seq=null,syncT=null,fbIdx=0;
-  var FB=[
-    {file:'https://radiopumpo.github.io/songs/pumpofantastique.mp3',   title:'Pumpo est Fantastique'},
-    {file:'https://radiopumpo.github.io/songs/pumpoelectrolatino.mp3', title:'Tirate un Pumpo'},
-    {file:'https://radiopumpo.github.io/songs/pumpophonkbr.mp3',       title:'A ora do Pumpo'},
-    {file:'https://radiopumpo.github.io/songs/housepumpo.mp3',         title:'House Pumpo'},
-    {file:'https://radiopumpo.github.io/songs/dnbpumpo.mp3',           title:'DNB Pumpo'},
-    {file:'https://radiopumpo.github.io/songs/pumponostalgiaphonk.mp3',title:'Pumpo Nostalgia Phonk'},
-    {file:'https://radiopumpo.github.io/songs/pumpophonkbr2.mp3',      title:'A ora do Pumpo Dois'}
-  ];
-  function utcS(){var n=new Date();return n.getUTCHours()*3600+n.getUTCMinutes()*60+n.getUTCSeconds();}
-  function dp(){var h=new Date().getUTCHours();return h>=6&&h<12?'breakfast':h>=12&&h<19?'afternoons':'latenight';}
-  function seed(){var d=new Date();return parseInt(''+d.getUTCFullYear()+(d.getUTCMonth()<9?'0':'')+(d.getUTCMonth()+1)+(d.getUTCDate()<10?'0':'')+d.getUTCDate());}
-  function shuf(arr,s){var a=arr.slice(),sd=s>>>0;function rn(){sd=(Math.imul(1664525,sd)+1013904223)>>>0;return sd/0x100000000;}for(var i=a.length-1;i>0;i--){var j=Math.floor(rn()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  function bSeq(){
-    var d=dp(),s=seed(),sf=manifest.scheduling.segment_frequency,sidf=manifest.scheduling.station_id_frequency;
-    var wrap=manifest.segments.show_wrappers,segs=manifest.segments[d],sids=manifest.segments.station_ids;
-    var pool=manifest.tracks.filter(function(t){return t.dayparts.indexOf(d)>=0;});
-    var sh=shuf(pool,s),out=[],tot=0,ti=0,segi=0,sidi=0,tc=0;
-    var intro=wrap[d+'_intro'];out.push({file:intro.file,dur:intro.duration,title:manifest.dayparts[d].label});tot+=intro.duration;
-    while(tot<86400){var tr=sh[ti%sh.length];out.push({file:tr.file,dur:tr.duration,title:tr.title});tot+=tr.duration;ti++;tc++;
-      if(tc%sf===0){var sg=segs[segi%segs.length];out.push({file:sg.file,dur:sg.duration,title:manifest.station.host});tot+=sg.duration;segi++;}
-      if(tc%sidf===0&&tc%sf!==0){var sid=sids[sidi%sids.length];out.push({file:sid.file,dur:sid.duration,title:'Radio Pumpo'});tot+=sid.duration;sidi++;}
-    }
-    return out;
-  }
-  function cPos(s){var t=utcS(),e=0;for(var i=0;i<s.length;i++){if(e+s[i].dur>t)return{item:s[i],pos:t-e};e+=s[i].dur;}return{item:s[0],pos:0};}
-  function ea(){if(!audio){audio=new Audio();audio.preload='auto';audio.addEventListener('ended',function(){if(window.radioIsOn){if(seq)pfp();else pfb();}});}}
-  function pfp(){var cp=cPos(seq);audio.src=cp.item.file;audio.currentTime=cp.pos;audio.play().catch(function(){});window.radioTrack=cp.item.title||'Radio Pumpo';}
-  function pfb(){var t=FB[fbIdx%FB.length];fbIdx++;audio.src=t.file;audio.play().catch(function(){});window.radioTrack=t.title;}
-  function sSync(){if(syncT)clearInterval(syncT);syncT=setInterval(function(){if(!window.radioIsOn||!seq)return;var cp=cPos(seq);var c=(audio.src||'').split('/').pop(),ex=(cp.item.file||'').split('/').pop();if(c!==ex)pfp();else if(Math.abs((audio.currentTime||0)-cp.pos)>8)audio.currentTime=cp.pos;},15000);}
-  function toggle(){ea();if(window.radioIsOn){window.radioIsOn=false;audio.pause();if(syncT){clearInterval(syncT);syncT=null;}window.radioTrack='Tuned out';return;}
-    window.radioIsOn=true;
-    if(manifest){seq=bSeq();pfp();sSync();}
-    else{fetch(MF).then(function(r){return r.ok?r.json():null;}).then(function(m){if(m){manifest=m;seq=bSeq();pfp();sSync();}else pfb();}).catch(function(){pfb();});}
-  }
-  fetch(MF).then(function(r){return r.ok?r.json():null;}).then(function(m){if(m)manifest=m;}).catch(function(){});
+  window.radioIsOn=false;window.radioTrack='Tune in to Pumpo';
+  window.radioToggle=function(){if(window.PumpoRadio)window.PumpoRadio.toggle();};
+  var wasOn=false,tries=0;
+  function sync(s){var on=!!s.radio.on;window.radioIsOn=on;if(on)window.radioTrack=s.title||'Radio Pumpo';else if(wasOn)window.radioTrack='Tuned out';wasOn=on;}
+  (function wire(){
+    if(window.PumpoPlayer&&window.PumpoPlayer.ready){window.PumpoPlayer.ready.then(function(eng){if(!eng)return;eng.on('state',sync);sync(eng.state());});}
+    else if(++tries<200)setTimeout(wire,50);
+  })();
 })();
 </script>
+<script src="/player/player.js?v=2" data-mode="hidden"></script>
 </body>
 </html>
